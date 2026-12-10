@@ -1,0 +1,45 @@
+- DOCKER 2, 3, 4, 5, 6, 7
+  - Cài docker - bắt buộc
+    - máy win hay lỗi, check sớm
+    - macbook, cực ít lỗi
+  - CLI: Comand Line Interface (linux)
+  - Mọi thứ docker - Go, JS, JAVA, C#, Python, HTML
+    - container
+    - image
+    - volume
+    - network
+    - compose
+  - Tối ưu Image
+- SERVER, VPS, Domain 8, 9, 10, 11, 12
+  - Mua domain: 20k - 200k / năm
+    - cloudflare
+  - Tạo tài khoản AWS
+    - chọn tài khoản free tier hay là tài khoản tính tiền
+    - gói free - 100$
+  - Server Window
+    - deploy C# <= 5 cũ
+    - deploy HTML, Js
+  - Server Ubuntu - EC2 AWS
+    - deploy Go, JS, JAVA, C#, Python, HTML
+- CI-CD: 13, 14, 15
+  - jenkins
+  - github action
+- INFRASTRUCTURE 16
+  - grafana (monitoring)
+    - prometheus, node_exporter (theo dõi server)
+    - loki, alloy (theo dõi log)
+- K8s Kubernetes 17, 18:
+  - K8s Cluster
+  - Rancher UI
+- AWS 19, 20, 21:
+  - load balancing
+  - server mailcow
+  - ansible
+  - teraform
+  - thực hiện 1 dự án photo-gallery áp dụng các dịch vụ của AWS
+    - IAM (role, policy)
+    - Lambda
+    - API gateway
+    - S3
+    - DynamoDB
+    - CloudFront
