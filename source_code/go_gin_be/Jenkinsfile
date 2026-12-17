@@ -1,0 +1,50 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout Code') {
+            steps {
+                git branch: 'main', credentialsId: 'github-login', url: 'https://github.com/vulebaolong/go_gin_be'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t go_gin_be_image:latest .'
+            }
+        }
+
+        // stage('Push Docker Hub') {
+        //     steps {
+        //         withCredentials([usernamePassword(credentialsId:'docker-login',usernameVariable:'DOCKER_USER', passwordVariable:'DOCKER_PASS')]) {
+        //             sh '''
+        //                 docker login -u ${DOCKER_USER} -p ${DOCKER_PASS}
+        //                 docker push vulebaolong/go_gin_be_image:latest
+        //             '''
+        //         }
+        //     }
+        // }
+
+        stage('Deploy') {
+            steps {
+                withCredentials([
+                    sshUserPrivateKey(credentialsId:'ssh-login', keyFileVariable:'SSH_KEY',usernameVariable:'SSH_USER'),
+                    string(credentialsId:'ip-server-run', variable:'IP_SERVER_RUN'),
+                ]) {
+                    sh'''
+                        docker save go_gin_be_image:latest | gzip | ssh -o StrictHostKeyChecking=no -i ${SSH_KEY} ${SSH_USER}@${IP_SERVER_RUN} "gunzip | docker load"
+
+                        ssh -o StrictHostKeyChecking=no -i ${SSH_KEY} ${SSH_USER}@${IP_SERVER_RUN} "
+
+                            cd /home/ubuntu/devops_04/docker-compose
+
+                            docker compose pull go_gin_be
+                            docker compose up -d --force-recreate go_gin_be
+                            docker image prune -f
+                        "
+                    '''
+                }
+            }
+        }
+    }
+}

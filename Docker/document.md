@@ -1,4 +1,6 @@
-## Image - hình ảnh
+.
+
+## 1. Image - hình ảnh
 
 - Source code ở trạng thái sẵn sàng run
 - Tạo image
@@ -16,7 +18,7 @@ docker build . -t nextjs-demo
 
 - Để view image bóc tách thì dùng : dive nextjs-demo
 
-## Container
+## 2. Container
 
 - `-p`: publish => giá trị sử dụng là port
 - `-d`: chạy ngầm không chiếm terminal
@@ -38,7 +40,7 @@ docker container/image remove [CONTAINER_NAME/ID]
 docker container/image stop [CONTAINER_NAME/ID]
 ```
 
-## Network
+## 3. Network
 
 - cho các container nói chuyện với nhau
   - ip: chỉ với network bridge (default)
@@ -49,8 +51,10 @@ docker container/image stop [CONTAINER_NAME/ID]
 
 - bridge:
   - network mặc định cho container
+
 - host:
   - sử dụng network của máy tính cá nhân, dễ bị trùng port
+
 - name:
   - container bị cô lập
 
@@ -70,11 +74,151 @@ docker network create [NETWORK_NAME]
 _Chú ý:_
 
 > Trong docker các container giao tiếp với nhau port bên tay phải
-> Ngoài docker gọi vào thì dùng tay phải
+> Ngoài docker gọi vào thì dùng tay phải (3005:3000)
 
-## Volume
+## 4. Volume
 
-## Tối ưu build image
+- Mount Directory (sẽ xuất hiện trong container và ngoài máy host)
+  - Truyền dữ liệu từ máy host vào container
+  - Thư mục trên máy host mà chưa có, thì docker sẽ tự tạo folder (nên chuẩn bị trước folder)
+- Mount Volume (name volume)
+  - Tạo container mà không mount: mặc định docker sẽ tự tạo `anonymous volumne`, sẽ bị xóa cùng container
+  - Tạo container mà có mount: `name volumne`, không bị xóa cùng container
+- Backup volume
+- Restore volume
+
+```Shell
+docker volume list
+docker volume create [VOLUME_NAME]
+docker volume remove [VOLUME_NAME]
+
+
+# THỰC HÀNH
+docker volume create demo
+docker volume remove demo
+
+# Mount volume
+docker run --name database　-v [VOLUME_NAME]:[DIRECTORY]
+
+# Mount directory
+# Di chuyển vị trí đứng của terminal
+# ./ = dấu . là root(pc name)          / = big root
+docker run --name ubuntu_mount_directory -v ./folder_host:/folder_container -d -it ubuntu:26.04
+```
+
+### 4.1 back_up volume
+
+```bash
+docker volume create database_volume
+
+# postgres 18 - run 1 cái container bên trong chạy postgres => tự mount volume
+# database_volume:/var/lib/postgres => đường dẫn mỗi database sẽ khác nhau
+docker run --name database_volume -e POSTGRES_PASSWORD=12345 -d -p 5432:5432 -v database_volume:/var/lib/postgres postgres:18
+
+# Mongo
+docker volume create mongo_data_volume
+docker run --name mongo -d -v mongo_data_volume:/data/db mongo
+
+# MySQL
+docker volume create mysql_data_volume
+docker run --name mysql -d -v mysql_data_volume:/var/lib/mysql -e MYSQL_ROOT_PASSWORD=123456 mysql
+
+# SQL Server
+docker volume create sqlserver_data_volume
+docker run --name sqlserver -d -v sqlserver_data_volume:/var/opt/mssql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD='YourStrong!Pass123' mcr.microsoft.com/mssql/server:2022-latest
+```
+
+- nạp dữ liệu fake
+
+```bash
+docker exec -it database_volume bash
+
+psql -U postgres
+
+# list database
+\list
+
+# list table
+\dt
+
+\connect postgres
+
+SELECT current_database();
+
+# tạo dữ liệu
+CREATE TABLE users (name VARCHAR(255));
+INSERT INTO users (name) VALUES('name 1'), ('name 2'), ('name 3'), ('name 4'), ('name 5');
+
+SELECT * FROM users;
+```
+
+```bash
+docker container stop database
+docker container remove database
+
+# https://docs.docker.com/engine/storage/volumes/
+
+# doc: docker run --rm --volumes-from dbstore -v $(pwd):/backup ubuntu tar cvf /backup/backup.tar /dbdata
+
+docker run --rm -d -it \
+    -v dbstore:/dir \
+    -v "$(pwd)":/backup \
+    ubuntu:26.04 \
+    tar cvf /backup/backup.tar /dbdata
+
+# --rm: tạo nháp 1 container, sẽ bị xoá sau khi lệnh thực thi xong
+# tar: công cụ nén và giải nén
+# c: create
+# v: verbose in tên file ra terminal
+# f: tên file là gì
+
+# làm từng bước
+
+# 1. Tạo container
+docker run --name database_backup -d -it \
+    -v database_volume:/backup_volume \
+    -v "$(pwd)"/backup_directory_host:/backkup_directory_container \
+    ubuntu:26.04
+
+# 2. cd vào 2 nơi mount
+docker exec -it database_backup bash
+cd /backup_volume
+cd /backkup_directory_container
+
+# 3. chạy công cụ tar để tạo file
+tar cvf /backkup_directory_container/data_postgres.tar -C /backup_volume .
+
+# gom lại 1 lệnh
+docker run --rm \
+    -v database_volume:/backup_volume \
+    -v "$(pwd)"/backup_directory_host:/backkup_directory_container \
+    ubuntu:26.04 \
+    tar cvf /backkup_directory_container/data_postgres.tar -C /backup_volume .
+```
+
+### 4.2 restore_volume
+
+```bash
+# doc: docker run --rm --volumes-from dbstore2 -v $(pwd):/backup ubuntu bash -c "cd /dbdata && tar xvf /backup/backup.tar --strip 1"
+
+docker run --rm \
+    -v database_volume_new:/restore_volume \
+    -v "$(pwd)"/restore_directory_host:/restore_directory_container \
+    ubuntu:26.04 \
+    tar xvf /restore_directory_container/data_postgres.tar -C /restore_volume
+
+# tạo container database mới dùng volume mới
+docker run --name database_new -e POSTGRES_PASSWORD=12345 -d -p 5432:5432 -v database_volume_new:/var/lib/postgresql postgres:18
+
+# kiểm tra dữ liệu có restore được hay không
+docker exec -it database_new bash
+
+psql -U postgres
+
+SELECT * FROM users;
+```
+
+## 5. Tối ưu build image
 
 ## Build với ngôn ngữ
 
