@@ -1,6 +1,11 @@
 ## Run 1 server ubuntu bằng docker
 
 ```bash
+# docker sẽ chạy container (ubuntu-demo) với image ubuntu:26.04
+# image : hệ điều hành  lõi
+# container : giống cái máy tính chạy hệ điều hành (image)
+# -d : không chiếm dụng terminal
+# -it : sẽ có terminal để gõ dạng lệnh
 docker run -d -it --name ubuntu-demo ubuntu:26.04
 # Truy cập
 docker exec -it ubuntu-demo bash
@@ -48,6 +53,10 @@ show path đang đứng
 
 dùng để tạo folder
 
+## touch
+
+- Dùng để tạo file
+
 ## rm = remove
 
 xóa file hoặc thư mục
@@ -78,19 +87,27 @@ cp <directory from> <directory to>
 
 ## df = disk free
 
-- xem dung lượng
+- xem dung lượng ổ đĩa
 
 ```bash
 df
 
 # human readable
 df -h
+```
 
-# du = disk usage
+## du = disk usage
+
+- xem dung lượng thư mục
+
+```bash
+# list ra tận thư mục con
 du
-# List up dung lượng
+
+# List up dung lượng ở level thư mục cha thôi, ko có show thằng con
 du -sh *
-# Tìm folder chiếm dung lượng
+
+# -h human readable
 du -h
 ```
 
@@ -100,11 +117,23 @@ xem RAM
 
 ```bash
 free
+
+# human readable
+free -h
 ```
 
 ## top
 
-xem realtime
+- xem RAM realtime
+- sau khi chạy nhấn `m` để xem thanh tiến trình
+- thoát nhấn `ctrl + C`
+- máy ec2 (AWS) : có thêm `htop` màu mè đẹp hơn về UI
+- phần SWAP sẽ không dùng
+
+<details>
+<summary>top & htop</summary>
+[top&htop](./assets/top&htop.png)
+</details>
 
 ## kill
 
@@ -113,13 +142,24 @@ xem realtime
 ```bash
 # kill hợp lệ từng bước
 kill [PID]
+
 # kill ép
 kill -9 [PID]
 ```
 
 ## chmod
 
-thay đổi quyền
+```bash
+drwxr-xr-x   1 root root 4096 Dec 19 03:58 ..
+-rwxr-xr-x
+
+d : ký tự cho folder
+- : ký tự cho file
+l : symbol link
+s : socket
+```
+
+Thay đổi quyền
 
 - dạng số
   - 4 r: read
@@ -154,7 +194,8 @@ chmod u=,g=,o= [directory]
 ```bash
 # >:replace
 # >>: append vào cuối
-cat > admin.txt abc
+# truy cập tới file , sau đó nhập giá trị vào file -> Ctrl + D lưu và thoát
+cat > admin.txt
 ```
 
 ## Cài công cụ với apt (quản lý gói package) - Ubuntu/Linux Mint/Debian
@@ -172,14 +213,15 @@ i
 # save & exit
 :wq
 
-# di chuyển con trỏ về đầu và xóa mọi thứ sau con trỏ
+# di chuyển con trỏ về đầu
 gg
+# xóa mọi thứ sau con trỏ
 dG
 ```
 
-## ctrl. + R
+## ctrl. + R = reverse-i-search
 
-reverse-i-search
+- Tìm kiếm lại những lệnh đã gõ
 
 ## grep
 
@@ -204,5 +246,9 @@ cat docker.conf | grep "B"
 ```bash
 history
 
-!20 # chấm than + stt lệnh
+# chạy lại lệnh nào đó sau khi show history
+# chấm than + stt lệnh
+!20
 ```
+
+## Thư mục null -> thùng rác (xóa xong mất luôn không có lưu trữ để restore)

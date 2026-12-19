@@ -1,5 +1,3 @@
-.
-
 ## 1. Image - hình ảnh
 
 - Source code ở trạng thái sẵn sàng run
