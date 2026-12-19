@@ -132,7 +132,9 @@ free -h
 
 <details>
 <summary>top & htop</summary>
+
 [top&htop](./assets/top&htop.png)
+
 </details>
 
 ## kill
