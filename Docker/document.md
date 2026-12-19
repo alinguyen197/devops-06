@@ -1,20 +1,40 @@
-## 1. Image - hình ảnh
+## 1. Image
 
-- Source code ở trạng thái sẵn sàng run
+=> Bản chất là như là 1 máy ubuntu bình thường và cộng thêm source code hay nội dung gì đó bạn đưa vào
+
+- Source code ở trạng thái sẵn sàng run (sau khi build ra thì nó tĩnh thôi chưa chạy được cần chạy thêm với container có port)
 - Tạo image
 - Cài thêm extentions : Docker, Container Tool, Docker DX
-- Tool debug image : docker dive
+  - [https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-containers](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-containers)
+  - [https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-docker](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-docker)
+  - [https://marketplace.visualstudio.com/items?itemName=docker.docker](https://marketplace.visualstudio.com/items?itemName=docker.docker)
+
+- Tool debug image :
+  - Dive : [github.com/wagoodman/dive](https://github.com/wagoodman/dive)
 
 ```bash
 # -t là đặt tên
 docker build . -t nextjs-demo
-# ký tự chấm là đứng tại thư mục hiện tại có dockerfile
+# ký tự chấm (.) là đứng tại thư mục hiện tại có dockerfile => lệnh có dấu . thì nên chú ý
  devops-06/Docker/src/source_code/js_nextjs main ✗ ❯ docker build . -t nextjs-demo
+
+# list up image
+docker image list
+docker image ls
+
+# Xóa image
+docker image remove [CONTAINER_NAME/ID]
+docker rmi [CONTAINER_NAME/ID]
 ```
 
 => Sau khi cài xong sẽ tạo ra 1 image
 
 - Để view image bóc tách thì dùng : dive nextjs-demo
+- Cách cài dive : brew dive (macos)
+
+Folder sau khi chạy build img sẽ giống với thư mục khi tạo ra 1 container
+
+[img&amp;container](./assets/exportImg.png)
 
 ## 2. Container
 
@@ -22,30 +42,39 @@ docker build . -t nextjs-demo
 - `-d`: chạy ngầm không chiếm terminal
 
 ```bash
-# bên trái port máy , bên phải là port source code
+
+# bên trái port từ máy host -> container, bên phải là port container -> source code
 # tên image để cuối
 # --name là tên của container
-
-docker run -d -p 3005:3000 --name nextjs-demo nextjs-demo # lệnh chạy container
+docker run -d -p 3005:3000 --name nextjs-demo nextjs-demo # lệnh run tạo container với image
 
 # -f: xem log real time
 docker logs [Container_name/id] -f
 
+# xem thông tin của container
 docker inspect next nextjs-demo
 
 #
-docker container/image remove [CONTAINER_NAME/ID]
+docker container/image remove/rm/rmi [CONTAINER_NAME/ID]
 docker container/image stop [CONTAINER_NAME/ID]
+docker container.image restart [CONTAINER_NAME/ID]
 ```
 
-## 3. Network
+- Port:
+  [port](./assets/port.png)
 
-- cho các container nói chuyện với nhau
-  - ip: chỉ với network bridge (default)
+## 3. Network (mạng LAN)
+
+[Network](./assets/network.png)
+
+- cho các container nói chuyện với nhau:
+  - ip: chỉ với network bridge (default) => 1 Container tạo ra được gắn với bridge (có địa chỉ IP không có domain) default không có gắn thêm mạng => thì 2 container sẽ gọi được với nhau thông qua IP
     - không dùng IP gọi nhau, vì khi restart địa chỉ IP bị thay đổi
+
   - tên container (domain): chỉ khi chủ động gắn network do chính mình tạo ra
-    - domain sẽ không thay đổi
-  - tên service docker compose
+    - phải dùng do domain sẽ không thay đổi
+
+  - tên service docker compose => tự gắn gọi nhau bằng service
 
 - bridge:
   - network mặc định cho container
@@ -67,12 +96,20 @@ docker network disconnect [NETWORK_NAME/ID]
 docker network connect/disconnect [NETWORK_NAME/ID] [container_name]
 # tạo 1 cái network
 docker network create [NETWORK_NAME]
+
+=> Sẽ gắn 1 cái network vào 2 container : thì chung 1 network sẽ giao tiếp được với nhau
+
+
+# để check connect
+# trả về html là connect được
+# url dùng ip hoặc tên container đều được (phải gắn network)
+curl url
 ```
 
 _Chú ý:_
 
 > Trong docker các container giao tiếp với nhau port bên tay phải
-> Ngoài docker gọi vào thì dùng tay phải (3005:3000)
+> Ngoài local gọi vào docker thì dùng tay trái (3005:3000)
 
 ## 4. Volume
 
