@@ -133,7 +133,7 @@ free -h
 <details>
 <summary>top & htop</summary>
 
-[top&htop](./assets/top&htop.png)
+[top&amp;htop](./assets/top&htop.png)
 
 </details>
 
