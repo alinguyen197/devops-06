@@ -180,8 +180,8 @@ docker run --name sqlserver -d -v sqlserver_data_volume:/var/opt/mssql -e ACCEPT
 - nạp dữ liệu fake
 
 ```bash
-# lệnh chạy container
-docker exec -it database_volume bash
+# lệnh chạy container được tạo phía trên
+docker exec -it database bash
 
 # chạy postgres
 psql -U postgres
@@ -244,7 +244,7 @@ cd /backup_directory_container
 # đứng bất kì vị trí nào trong container
 tar cvf /backup_directory_container/data_postgres.tar -C /backup_volume .
 
-# gom lại 1 lệnh => chạy -rm để backup xong  và đi xóa container
+# gom lại 1 lệnh => chạy -rm để backup xong  và  xóa container luôn
 docker run --rm \
     -v database_volume:/backup_volume \
     -v "$(pwd)"/backup_directory_host:/backup_directory_container \
@@ -258,20 +258,20 @@ docker run --rm \
 
 ### 4.2 restore_volume
 
-- Tạo lại volume
-- Sau đó
+- Tạo lại volume new `database_volume_new` để restore lại dữ liệu đã backup
+- Sau đó mình copy dữ liệu backup từ máy host => vào lại container
 
 ```bash
 # doc: docker run --rm --volumes-from dbstore2 -v $(pwd):/backup ubuntu bash -c "cd /dbdata && tar xvf /backup/backup.tar --strip 1"
 # xvf => giải nén
-
+# -rm : có 1 container nó chạy để restore chạy xong nó sẽ bị xóa . Lúc này cái volume mới tạo lại đã có dữ liệu trước đó bị mất
 docker run --rm \
     -v database_volume_new:/restore_volume \
     -v "$(pwd)"/restore_directory_host:/restore_directory_container \
     ubuntu:26.04 \
     tar xvf /restore_directory_container/data_postgres.tar -C /restore_volume
 
-# tạo container database mới dùng volume mới
+# tạo container database mới dùng volume mới restore
 docker run --name database_new -e POSTGRES_PASSWORD=12345 -d -p 5432:5432 -v database_volume_new:/var/lib/postgresql postgres:18
 
 # kiểm tra dữ liệu có restore được hay không
