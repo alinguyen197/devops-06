@@ -1,0 +1,5 @@
+.dockerignore
+Dockerfile
+.gitignore
+.env
+.env.example

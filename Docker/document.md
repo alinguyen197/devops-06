@@ -315,6 +315,62 @@ CMD ["npm", "start"]
 
 - state : giảm size
 
-## Build với ngôn ngữ
+```bash
 
-## Clear tránh đầy ổ cứng (lưu trữ)
+```
+
+## 6. Build với ngôn ngữ
+
+## 7. Clear tránh đầy ổ cứng (lưu trữ)
+
+```bash
+# Tổng quan
+docker system df
+
+# chi tiết
+docker system df -v
+```
+
+### 7.1 Images space usage:
+
+- SIZE: dung lượng tổng (SHARED + UNIQUE)
+- SHARED SIZE : dung lượng được share giữa các image với nhau
+  - image base : ubuntu 100MB
+  - image BE_A: ubuntu 100MB + 50MB
+  - mage BE_B : ubuntu 100MB + 50MB => từ 100 nó sẽ share cho nhau
+- UNIQUE SIZE: dung lượng riêng của image đó
+
+### 7.2 Container space usage:
+
+- SIZE:
+  - không tính size image, size mount volume/path
+  - tăng cao => cẩn thận, vì có thể đang lưu trữ dữ liệu sai nơi, khi xóa container sẽ bị mất dữ liệu
+
+### 7.3 Local Volumes space usage - RẤT NHẠY CẢM
+
+- không nên xoá trong mọi tình huống
+- nếu buộc phải xoá, thì phải backup rồi mới xoá
+
+### 7.4 Build cache usage
+
+### 7.5 Lệnh clear
+
+```bash
+docker image prune # cắt tỉa
+docker container prune
+docker volume prune
+docker builder prune -a # -a xóa tất cả bao gồm các cache ko được sử dụng
+
+# combo hay dùng cho CI/CD => làm nhẹ đi
+# dangling images: là những image cô đơn, không ai sài, <none><none> => xảy ra build trùng tên, không chiếm dung lượng
+docker image prune
+docker builder prune -a
+
+# container stopped
+# network unused
+# image dangling
+# build cache unused
+docker system prune
+```
+
+## 8. Docker compose
