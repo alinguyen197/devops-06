@@ -1,0 +1,51 @@
+services:
+  # nhìu port 1 container vừa chạy FE và BE
+  # docker run --name database -e POSTGRES_PASSWORD=12345 -d -p 5432:5432 -p 5432:5432 -v database_volume:/var/lib/postgresql postgres:18
+  database:
+    image: postgres:18
+    container_name: database
+    ports:
+      - 5433:5432
+    volumes:
+      - database_volume:/var/lib/postgresql
+    environment:
+      - POSTGRES_PASSWORD:12345
+    healthcheck:
+      test: ["CMD", "pg_isready","-U","postgres"] #pg là postgres , lệnh này check xem có phản hồi từ pg không ?
+      interval: 1m30s # gọi định kì trong bao lâu
+      timeout: 30s # 30s timeout => healthcheck false
+      retries: 5 # thử lại
+      start_period: 30s # thời gian database chạy
+
+   # docker run --name nest-container -d -p 8000:3000 --env-file=.env js_nestjs
+  js_nestjs:
+    depends_on: # điều kiện để nest chạy
+      database:
+        condition: service_healthy
+    image: nest-image
+    container_name: nest-container
+    ports:
+      - 8000:3000
+    env_file:
+      - ./js_nestjs/.env
+    logging: # giới hạn log lưu vào đâu đó
+      driver: "json-file"
+      options:
+        max-size: "500MB"
+        max-file: 5
+      
+        # 3 - 50 => trược window
+        # 4 - 50
+        # 5 - 50
+        # 6 - 50
+        # 7 - 50
+
+volumes:
+  database_volume: # key để gọi
+    name: database_volume # đây mới là name thật
+
+
+ 
+
+
+# Buổi sau học scale , FE và BE chung container 29/12
