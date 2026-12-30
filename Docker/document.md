@@ -381,8 +381,15 @@ docker compose down
 ```
 
 - Để quản lý nhiều service (container) theo dự án
-- Default sẽ tự tạo network
+- Default sẽ tự tạo network. <tên_thư_mục>\_default
 - Câu lệnh run được lưu trữ bên trong file compose
 - Run dự án bằng 1 câu lệnh `docker compose up -d`
 - Kiểm soát source chạy trước, chạy sau, phụ thuộc vào nhau
 - Nhân bản scale , service nhân bản 4 - 5 instance để chịu tải (không mạnh bằng k8s)
+
+```bash
+docker compose ls
+docker compose up -d
+docker compose up -d --scale app_scale=5
+docker compose restart gateway
+```
