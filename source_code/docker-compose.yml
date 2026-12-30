@@ -40,12 +40,125 @@ services:
         # 6 - 50
         # 7 - 50
 
+  go_gin_be:
+    image: go-image
+    container_name: go_gin_be
+    ports:
+      - 8001:8080
+    env_file:
+      - ./go_gin_be/.env
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500MB"
+        max-file: 5
+# docker run --name java-container -d -p 8003:8080 --env-file=.env java-image
+  java-container:
+    image: java-image
+    container_name: java-container
+    ports:
+      - 8002:8080
+    env_file:
+      - ./java_be/.env
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500MB"
+        max-file: 5
+
+  # docker run --name csharp-container -d -p 8002:8080 --env-file=.env csharp-image
+  csharp_be:
+    image: csharp-image
+    container_name: csharp-container
+    ports:
+      - 8003:8080
+    env_file:
+      - ./csharp_be/.env
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500MB"
+        max-file: 5
+
+  python_flask_be:
+    image: python-image
+    container_name: python-container
+    ports:
+      - 8004:8080
+    env_file:
+      - ./python_flask_be/.env
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500MB"
+        max-file: 5
+
+# docker run -d -p 3005:3000 --name nextjs-demo nextjs-demo
+  nextjs:
+    image: image-nextjs
+    container_name: nextjs-container
+    ports:
+      - 3005:3000
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500MB"
+        max-file: 5
+
+  html:
+    image: html-image
+    container_name:  html-container
+    ports:
+      - 3006:80
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500MB"
+        max-file: 5
+
+  react:
+    image: js-react-vite
+    container_name: react-container
+    ports:
+      - 3007:80
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500MB"
+        max-file: 5  
+
+# demo scale , chịu tải
+# docker compose up -d --scale app_scale=3
+# docker compose restart gateway
+  app_scale:
+    image: node:22-alpine
+    # nếu không để container name : thì nó sẽ tự tạo app_scale-1 
+    # container_name: app_scale
+    volumes:
+      - ./scale/demo_scale.js:/app/demo_scale.js
+    command: ["node", "/app/demo_scale.js"]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "500MB"
+        max-file: 5
+
+# làm container trung gian, phân bổ để để gọi các container khác
+  gateway:
+    image: nginx:alpine
+    ports:
+    # nginx port auto là 80
+     - 3009:80
+    volumes:
+      - ./scale/nginx_demo_scale.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - app_scale
+
 volumes:
   database_volume: # key để gọi
     name: database_volume # đây mới là name thật
 
 
- 
 
 
 # Buổi sau học scale , FE và BE chung container 29/12
